@@ -1,0 +1,123 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Skeleton Crew</title>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --bg:      #0d0d0d;
+      --surface: #1a1a1a;
+      --accent:  #c084fc;
+      --text:    #f0f0f0;
+      --muted:   #a0a0a0;
+      --radius:  8px;
+    }
+
+    html { font-family: system-ui, sans-serif; background: var(--bg); color: var(--text); }
+
+    body {
+      min-height: 100dvh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 2rem 1.25rem;
+    }
+
+    .card {
+      background: var(--surface);
+      border-radius: var(--radius);
+      padding: 2rem 1.5rem;
+      max-width: 560px;
+      width: 100%;
+    }
+
+    .skull { font-size: 2.5rem; line-height: 1; margin-bottom: 1rem; }
+
+    h1 {
+      font-size: clamp(1.5rem, 5vw, 2rem);
+      color: var(--accent);
+      margin-bottom: 1rem;
+    }
+
+    .tagline {
+      font-size: 0.95rem;
+      line-height: 1.65;
+      color: var(--muted);
+      margin-bottom: 2rem;
+    }
+
+    .links { display: flex; flex-direction: column; gap: 0.75rem; }
+
+    .link-item {
+      display: flex;
+      flex-direction: column;
+      gap: 0.2rem;
+      background: var(--bg);
+      border: 1px solid #2e2e2e;
+      border-radius: var(--radius);
+      padding: 0.9rem 1rem;
+      text-decoration: none;
+      transition: border-color 0.15s;
+    }
+
+    .link-item:hover { border-color: var(--accent); }
+
+    .link-item:focus-visible {
+      outline: 2px solid var(--accent);
+      outline-offset: 2px;
+    }
+
+    .link-name {
+      font-size: 0.95rem;
+      font-weight: 600;
+      color: var(--accent);
+    }
+
+    .link-desc {
+      font-size: 0.82rem;
+      color: var(--muted);
+    }
+
+    footer {
+      margin-top: 1.5rem;
+      font-size: 0.75rem;
+      color: #555;
+      text-align: center;
+    }
+  </style>
+</head>
+<body>
+  <main class="card" role="main">
+    <div class="skull" aria-hidden="true">💀</div>
+    <h1>Skeleton Crew</h1>
+    <p class="tagline">
+      A Kiroween 2026 entry built around one lean app skeleton and two distinct
+      applications grown from it — a pantry inventory tracker and a night-shift
+      schedule planner. Every app is a single self-contained <code>index.html</code>
+      with inline CSS and JS, no build step, no network calls, and localStorage
+      for persistence. Fork the skeleton to ship your own.
+    </p>
+
+    <nav class="links" aria-label="Project pages">
+      <a class="link-item" href="skeleton/skeleton.html">
+        <span class="link-name">🦴 Skeleton template</span>
+        <span class="link-desc">The reusable starting point — open it, fork it, ship something</span>
+      </a>
+      <a class="link-item" href="apps/pantry-phantom/index.html">
+        <span class="link-name">🧅 Pantry Phantom</span>
+        <span class="link-desc">Pantry inventory tracker with expiry alerts</span>
+      </a>
+      <a class="link-item" href="apps/graveyard-shift/index.html">
+        <span class="link-name">🌙 Graveyard Shift</span>
+        <span class="link-desc">Night-shift schedule planner that flags unsafe rosters</span>
+      </a>
+    </nav>
+  </main>
+
+  <footer>MIT &copy; 2026 Bagus Prasetyo</footer>
+</body>
+</html>
