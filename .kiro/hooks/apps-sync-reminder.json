@@ -1,0 +1,14 @@
+{
+  "version": "v1",
+  "hooks": [
+    {
+      "name": "Apps pattern sync reminder",
+      "trigger": "PostFileSave",
+      "matcher": "apps/",
+      "action": {
+        "type": "agent",
+        "prompt": "A file under apps/ was just saved. Before finishing:\n\n1. Check whether any shared skeleton pattern was changed: state/load/save shape, render() structure, form-handling pattern, or badge class names (badge--ok / badge--warn / badge--danger).\n2. If a shared pattern changed, mirror the identical change in skeleton/skeleton.html and the other app's index.html.\n3. Update .kiro/specs/skeleton-crew/tasks.md — mark completed tasks with [x] or add a note if new work was done.\n\nDo not change app-specific logic (expiry badges, shift flags, field names) when syncing to the skeleton; only sync the structural patterns."
+      }
+    }
+  ]
+}
