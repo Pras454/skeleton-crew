@@ -1,0 +1,647 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Graveyard Shift 🪦</title>
+  <style>
+    /* ── Reset & base ─────────────────────────────────────────── */
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --bg:      #0d0d0d;
+      --surface: #1a1a1a;
+      --accent:  #c084fc;
+      --text:    #f0f0f0;
+      --text-muted: #a0a0a0;
+      --ok:      #4ade80;
+      --ok-bg:   #052e16;
+      --warn:    #fbbf24;
+      --warn-bg: #451a03;
+      --danger:  #f87171;
+      --danger-bg: #450a0a;
+      --radius:  6px;
+      --gap:     1rem;
+    }
+
+    body {
+      background: var(--bg);
+      color: var(--text);
+      font-family: system-ui, -apple-system, sans-serif;
+      font-size: 1rem;
+      line-height: 1.5;
+      min-height: 100dvh;
+    }
+
+    /* ── Focus ────────────────────────────────────────────────── */
+    :focus-visible {
+      outline: 2px solid var(--accent);
+      outline-offset: 2px;
+    }
+
+    /* ── Layout ───────────────────────────────────────────────── */
+    header, main {
+      max-width: 680px;
+      margin: 0 auto;
+      padding: var(--gap);
+    }
+
+    header {
+      border-bottom: 1px solid #2a2a2a;
+      padding-bottom: var(--gap);
+    }
+
+    h1 {
+      color: var(--accent);
+      font-size: 1.5rem;
+      margin-bottom: 0.5rem;
+    }
+
+    /* ── Stats ────────────────────────────────────────────────── */
+    #stats {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.5rem;
+      min-height: 1.75rem;
+    }
+
+    .stat-pill {
+      background: var(--surface);
+      border: 1px solid #333;
+      border-radius: 999px;
+      padding: 0.2rem 0.75rem;
+      font-size: 0.85rem;
+      color: var(--text-muted);
+    }
+
+    .stat-pill strong {
+      color: var(--text);
+    }
+
+    /* ── Form ─────────────────────────────────────────────────── */
+    #item-form {
+      background: var(--surface);
+      border-radius: var(--radius);
+      padding: var(--gap);
+      margin-bottom: var(--gap);
+    }
+
+    #item-form h2 {
+      font-size: 1rem;
+      color: var(--accent);
+      margin-bottom: 0.75rem;
+    }
+
+    .field {
+      display: flex;
+      flex-direction: column;
+      gap: 0.25rem;
+      margin-bottom: 0.75rem;
+    }
+
+    .field-row {
+      display: flex;
+      gap: 0.5rem;
+      flex-wrap: wrap;
+      margin-bottom: 0.75rem;
+    }
+
+    .field-row .field {
+      flex: 1 1 120px;
+      margin-bottom: 0;
+    }
+
+    label {
+      font-size: 0.875rem;
+      color: var(--text-muted);
+    }
+
+    input[type="text"],
+    input[type="date"],
+    input[type="time"],
+    select {
+      background: var(--bg);
+      color: var(--text);
+      border: 1px solid #444;
+      border-radius: var(--radius);
+      padding: 0.45rem 0.6rem;
+      font-size: 1rem;
+      font-family: inherit;
+      width: 100%;
+    }
+
+    input::placeholder {
+      color: #666;
+    }
+
+    /* ── Buttons ──────────────────────────────────────────────── */
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.35rem;
+      border: none;
+      border-radius: var(--radius);
+      padding: 0.5rem 1rem;
+      font-size: 0.9rem;
+      font-family: inherit;
+      cursor: pointer;
+      transition: opacity 0.15s;
+    }
+
+    .btn:hover { opacity: 0.85; }
+
+    .btn--primary {
+      background: var(--accent);
+      color: #0d0d0d;
+      font-weight: 600;
+    }
+
+    .btn--ghost {
+      background: transparent;
+      color: var(--text-muted);
+      border: 1px solid #444;
+      padding: 0.3rem 0.6rem;
+      font-size: 0.8rem;
+    }
+
+    .btn--danger-ghost {
+      background: transparent;
+      color: var(--danger);
+      border: 1px solid var(--danger-bg);
+      padding: 0.3rem 0.6rem;
+      font-size: 0.8rem;
+    }
+
+    .form-actions {
+      display: flex;
+      gap: 0.5rem;
+      flex-wrap: wrap;
+      align-items: center;
+    }
+
+    #form-error {
+      color: var(--danger);
+      font-size: 0.85rem;
+      display: block;
+      margin-top: 0.4rem;
+      min-height: 1.2em;
+    }
+
+    /* ── Controls (search) ────────────────────────────────────── */
+    #controls {
+      display: flex;
+      gap: 0.5rem;
+      flex-wrap: wrap;
+      margin-bottom: var(--gap);
+    }
+
+    #controls label {
+      /* visually hidden but accessible */
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      overflow: hidden;
+      clip: rect(0 0 0 0);
+      white-space: nowrap;
+    }
+
+    #search {
+      flex: 1 1 auto;
+      min-width: 0;
+    }
+
+    /* ── List ─────────────────────────────────────────────────── */
+    #item-list {
+      list-style: none;
+      display: flex;
+      flex-direction: column;
+      gap: 0.5rem;
+    }
+
+    .item-card {
+      background: var(--surface);
+      border-radius: var(--radius);
+      border: 1px solid #2a2a2a;
+      padding: 0.75rem var(--gap);
+      display: flex;
+      flex-direction: column;
+      gap: 0.4rem;
+    }
+
+    .item-card__header {
+      display: flex;
+      align-items: flex-start;
+      gap: 0.5rem;
+      flex-wrap: wrap;
+    }
+
+    .item-card__title {
+      font-weight: 600;
+      flex: 1 1 auto;
+    }
+
+    .item-card__note {
+      font-size: 0.875rem;
+      color: var(--text-muted);
+    }
+
+    .item-card__actions {
+      display: flex;
+      gap: 0.4rem;
+      margin-top: 0.25rem;
+    }
+
+    /* ── Badges ───────────────────────────────────────────────── */
+    .badge {
+      display: inline-block;
+      border-radius: 999px;
+      padding: 0.15rem 0.6rem;
+      font-size: 0.75rem;
+      font-weight: 600;
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+
+    .badge--ok     { background: var(--ok-bg);     color: var(--ok); }
+    .badge--warn   { background: var(--warn-bg);   color: var(--warn); }
+    .badge--danger { background: var(--danger-bg); color: var(--danger); }
+
+    /* ── Empty state ──────────────────────────────────────────── */
+    #empty-state {
+      text-align: center;
+      color: var(--text-muted);
+      padding: 2rem var(--gap);
+      border: 1px dashed #333;
+      border-radius: var(--radius);
+    }
+
+    /* ── Edit-mode indicator ──────────────────────────────────── */
+    #item-form.editing {
+      border: 1px solid var(--accent);
+    }
+    #item-form.editing h2::after {
+      content: ' (editing)';
+      font-size: 0.8rem;
+      color: var(--text-muted);
+    }
+  </style>
+</head>
+<body>
+
+  <header>
+    <h1>🪦 Graveyard Shift</h1>
+    <div id="stats" aria-live="polite" aria-label="Schedule statistics"></div>
+  </header>
+
+  <main>
+    <form id="item-form" novalidate>
+      <h2>Add shift</h2>
+
+      <div class="field">
+        <label for="field-worker">Worker <span aria-hidden="true">*</span></label>
+        <input id="field-worker" type="text" name="worker" placeholder="e.g. Ada Lovelace" autocomplete="off" />
+      </div>
+
+      <div class="field">
+        <label for="field-date">Date <span aria-hidden="true">*</span></label>
+        <input id="field-date" type="date" name="date" />
+      </div>
+
+      <div class="field-row">
+        <div class="field">
+          <label for="field-start">Start time <span aria-hidden="true">*</span></label>
+          <input id="field-start" type="time" name="startTime" />
+        </div>
+        <div class="field">
+          <label for="field-end">End time <span aria-hidden="true">*</span></label>
+          <input id="field-end" type="time" name="endTime" />
+        </div>
+      </div>
+
+      <!-- Hidden: holds id of the item currently being edited -->
+      <input type="hidden" id="edit-id" name="edit-id" />
+
+      <div class="form-actions">
+        <button type="submit" class="btn btn--primary">Save</button>
+        <button type="button" id="cancel-edit" class="btn btn--ghost" hidden>Cancel</button>
+      </div>
+      <span id="form-error" role="alert"></span>
+    </form>
+
+    <div id="controls">
+      <label for="search">Search by worker</label>
+      <input
+        id="search"
+        type="search"
+        placeholder="Search…"
+        autocomplete="off"
+      />
+    </div>
+
+    <ul id="item-list" role="list"></ul>
+    <p id="empty-state" hidden>No shifts yet — add one above to get started.</p>
+  </main>
+
+  <script>
+    /* ── Storage ──────────────────────────────────────────────── */
+    const STORAGE_KEY = 'graveyard-shift:v1';
+
+    const state = { items: [] };
+
+    function load() {
+      try {
+        state.items = JSON.parse(localStorage.getItem(STORAGE_KEY)) || [];
+      } catch {
+        state.items = [];
+      }
+    }
+
+    function save() {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(state.items));
+    }
+
+    /* ── ID generator ─────────────────────────────────────────── */
+    function newId() {
+      return Date.now().toString(36) + Math.random().toString(36).slice(2);
+    }
+
+    /* ── Badge helpers ────────────────────────────────────────── */
+    function badge(variant, text) {
+      if (!variant) return '';
+      return `<span class="badge badge--${variant}">${escHtml(text)}</span>`;
+    }
+
+    /* ── Shift helpers ────────────────────────────────────────── */
+    function dateTimeToMs(date, time) {
+      return new Date(`${date}T${time}:00`).getTime();
+    }
+
+    function shiftEndMs(shift) {
+      const startMs = dateTimeToMs(shift.date, shift.startTime);
+      const endMs   = dateTimeToMs(shift.date, shift.endTime);
+      return endMs <= startMs ? endMs + 86400000 : endMs;
+    }
+
+    function isNightShift(shift) {
+      return shift.startTime >= '21:00' || shift.startTime <= '06:00';
+    }
+
+    /* ── Flag computation ─────────────────────────────────────── */
+    // Returns a Map<id, { nights: boolean, rest: boolean }>
+    function computeFlags() {
+      const flags = new Map();
+      state.items.forEach(s => flags.set(s.id, { nights: false, rest: false }));
+
+      // Group by worker
+      const byWorker = new Map();
+      state.items.forEach(s => {
+        if (!byWorker.has(s.worker)) byWorker.set(s.worker, []);
+        byWorker.get(s.worker).push(s);
+      });
+
+      byWorker.forEach(shifts => {
+        // ── Consecutive nights flag ──────────────────────────────
+        const nightShifts = shifts
+          .filter(isNightShift)
+          .sort((a, b) => a.date < b.date ? -1 : a.date > b.date ? 1 : 0);
+
+        if (nightShifts.length > 0) {
+          // Walk runs of consecutive calendar days
+          let runStart = 0;
+          for (let i = 1; i <= nightShifts.length; i++) {
+            const isLast = i === nightShifts.length;
+            const consecutive = !isLast && dayGap(nightShifts[i - 1].date, nightShifts[i].date) === 1;
+
+            if (!consecutive) {
+              const runLen = i - runStart;
+              if (runLen > 5) {
+                for (let j = runStart; j < i; j++) {
+                  flags.get(nightShifts[j].id).nights = true;
+                }
+              }
+              runStart = i;
+            }
+          }
+        }
+
+        // ── Short rest flag ──────────────────────────────────────
+        const allShifts = shifts.slice().sort((a, b) => {
+          const ams = dateTimeToMs(a.date, a.startTime);
+          const bms = dateTimeToMs(b.date, b.startTime);
+          return ams - bms;
+        });
+
+        for (let i = 0; i < allShifts.length - 1; i++) {
+          const restMs = dateTimeToMs(allShifts[i + 1].date, allShifts[i + 1].startTime)
+                       - shiftEndMs(allShifts[i]);
+          if (restMs < 11 * 3600 * 1000) {
+            flags.get(allShifts[i + 1].id).rest = true;
+          }
+        }
+      });
+
+      return flags;
+    }
+
+    // Days between two ISO date strings (positive when b > a)
+    function dayGap(dateA, dateB) {
+      const msA = new Date(dateA).getTime();
+      const msB = new Date(dateB).getTime();
+      return Math.round((msB - msA) / 86400000);
+    }
+
+    /* ── Render helpers ───────────────────────────────────────── */
+    function escHtml(str) {
+      return String(str)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;');
+    }
+
+    function itemToHTML(item, itemFlags) {
+      const f = itemFlags.get(item.id);
+      const nightLabel = isNightShift(item) ? ' · Night' : '';
+
+      const badges = [
+        f.nights ? badge('warn',   'Too many nights in a row') : '',
+        f.rest   ? badge('danger', 'Short rest')               : ''
+      ].join('');
+
+      return `
+        <li class="item-card" data-id="${escHtml(item.id)}">
+          <div class="item-card__header">
+            <span class="item-card__title">${escHtml(item.worker)}</span>
+            ${badges}
+          </div>
+          <p class="item-card__note">${escHtml(item.date)} · ${escHtml(item.startTime)}–${escHtml(item.endTime)}${nightLabel}</p>
+          <div class="item-card__actions">
+            <button class="btn btn--ghost" onclick="startEdit('${escHtml(item.id)}')">Edit</button>
+            <button class="btn btn--danger-ghost" onclick="deleteItem('${escHtml(item.id)}')">Delete</button>
+          </div>
+        </li>`;
+    }
+
+    /* ── Stats ────────────────────────────────────────────────── */
+    function renderStats() {
+      const flags = computeFlags();
+
+      const total = state.items.length;
+
+      const workers = new Set(state.items.map(s => s.worker)).size;
+
+      const flaggedWorkers = new Set(
+        state.items
+          .filter(s => { const f = flags.get(s.id); return f.nights || f.rest; })
+          .map(s => s.worker)
+      ).size;
+
+      document.getElementById('stats').innerHTML =
+        `<span class="stat-pill">Total shifts <strong>${total}</strong></span>` +
+        `<span class="stat-pill">Workers <strong>${workers}</strong></span>` +
+        `<span class="stat-pill">Flagged workers <strong>${flaggedWorkers}</strong></span>`;
+    }
+
+    /* ── List ─────────────────────────────────────────────────── */
+    function renderList() {
+      const flags = computeFlags();
+      const q     = document.getElementById('search').value.toLowerCase();
+
+      const visible = state.items
+        .filter(item => item.worker.toLowerCase().includes(q))
+        .sort((a, b) => {
+          if (a.date !== b.date) return a.date < b.date ? -1 : 1;
+          return a.startTime < b.startTime ? -1 : a.startTime > b.startTime ? 1 : 0;
+        });
+
+      const list  = document.getElementById('item-list');
+      const empty = document.getElementById('empty-state');
+
+      if (visible.length === 0) {
+        list.innerHTML = '';
+        empty.hidden = false;
+        return;
+      }
+      empty.hidden = true;
+      list.innerHTML = visible.map(item => itemToHTML(item, flags)).join('');
+    }
+
+    /* ── Render ───────────────────────────────────────────────── */
+    function render() {
+      renderStats();
+      renderList();
+    }
+
+    /* ── Form ─────────────────────────────────────────────────── */
+    const form      = document.getElementById('item-form');
+    const editIdEl  = document.getElementById('edit-id');
+    const cancelBtn = document.getElementById('cancel-edit');
+    const errorEl   = document.getElementById('form-error');
+
+    form.addEventListener('submit', function (e) {
+      e.preventDefault();
+      errorEl.textContent = '';
+
+      const worker    = form.elements['worker'].value.trim();
+      const date      = form.elements['date'].value.trim();
+      const startTime = form.elements['startTime'].value.trim();
+      const endTime   = form.elements['endTime'].value.trim();
+
+      // Validation
+      if (!worker) {
+        errorEl.textContent = 'Worker name is required.';
+        form.elements['worker'].focus();
+        return;
+      }
+
+      if (!/^\d{4}-\d{2}-\d{2}$/.test(date)) {
+        errorEl.textContent = 'Date is required (YYYY-MM-DD).';
+        form.elements['date'].focus();
+        return;
+      }
+
+      if (!/^\d{2}:\d{2}$/.test(startTime)) {
+        errorEl.textContent = 'Start time is required (HH:MM).';
+        form.elements['startTime'].focus();
+        return;
+      }
+
+      if (!/^\d{2}:\d{2}$/.test(endTime)) {
+        errorEl.textContent = 'End time is required (HH:MM).';
+        form.elements['endTime'].focus();
+        return;
+      }
+
+      if (startTime === endTime) {
+        errorEl.textContent = 'Start time and end time must differ.';
+        form.elements['endTime'].focus();
+        return;
+      }
+
+      const editId = editIdEl.value;
+
+      if (editId) {
+        const item = state.items.find(i => i.id === editId);
+        if (item) {
+          item.worker    = worker;
+          item.date      = date;
+          item.startTime = startTime;
+          item.endTime   = endTime;
+        }
+        exitEditMode();
+      } else {
+        state.items.push({ id: newId(), worker, date, startTime, endTime });
+      }
+
+      form.reset();
+      save();
+      render();
+    });
+
+    cancelBtn.addEventListener('click', function () {
+      form.reset();
+      exitEditMode();
+      errorEl.textContent = '';
+    });
+
+    function startEdit(id) {
+      const item = state.items.find(i => i.id === id);
+      if (!item) return;
+
+      form.elements['worker'].value    = item.worker;
+      form.elements['date'].value      = item.date;
+      form.elements['startTime'].value = item.startTime;
+      form.elements['endTime'].value   = item.endTime;
+      editIdEl.value                   = item.id;
+
+      form.classList.add('editing');
+      cancelBtn.hidden = false;
+      form.elements['worker'].focus();
+      form.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    }
+
+    function exitEditMode() {
+      editIdEl.value = '';
+      form.classList.remove('editing');
+      cancelBtn.hidden = true;
+    }
+
+    /* ── Delete ───────────────────────────────────────────────── */
+    function deleteItem(id) {
+      if (!confirm('Delete this shift?')) return;
+      state.items = state.items.filter(i => i.id !== id);
+      save();
+      render();
+    }
+
+    /* ── Search ───────────────────────────────────────────────── */
+    document.getElementById('search').addEventListener('input', render);
+
+    /* ── Init ─────────────────────────────────────────────────── */
+    document.addEventListener('DOMContentLoaded', function () {
+      load();
+      render();
+    });
+  </script>
+</body>
+</html>
