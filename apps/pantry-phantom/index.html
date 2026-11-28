@@ -1,0 +1,616 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Pantry Phantom 👻</title>
+  <style>
+    /* ── Reset & base ─────────────────────────────────────────── */
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --bg:      #0d0d0d;
+      --surface: #1a1a1a;
+      --accent:  #c084fc;
+      --text:    #f0f0f0;
+      --text-muted: #a0a0a0;
+      --ok:      #4ade80;
+      --ok-bg:   #052e16;
+      --warn:    #fbbf24;
+      --warn-bg: #451a03;
+      --danger:  #f87171;
+      --danger-bg: #450a0a;
+      --radius:  6px;
+      --gap:     1rem;
+    }
+
+    body {
+      background: var(--bg);
+      color: var(--text);
+      font-family: system-ui, -apple-system, sans-serif;
+      font-size: 1rem;
+      line-height: 1.5;
+      min-height: 100dvh;
+    }
+
+    /* ── Focus ────────────────────────────────────────────────── */
+    :focus-visible {
+      outline: 2px solid var(--accent);
+      outline-offset: 2px;
+    }
+
+    /* ── Layout ───────────────────────────────────────────────── */
+    header, main {
+      max-width: 680px;
+      margin: 0 auto;
+      padding: var(--gap);
+    }
+
+    header {
+      border-bottom: 1px solid #2a2a2a;
+      padding-bottom: var(--gap);
+    }
+
+    h1 {
+      color: var(--accent);
+      font-size: 1.5rem;
+      margin-bottom: 0.5rem;
+    }
+
+    /* ── Stats ────────────────────────────────────────────────── */
+    #stats {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.5rem;
+      min-height: 1.75rem;
+    }
+
+    .stat-pill {
+      background: var(--surface);
+      border: 1px solid #333;
+      border-radius: 999px;
+      padding: 0.2rem 0.75rem;
+      font-size: 0.85rem;
+      color: var(--text-muted);
+    }
+
+    .stat-pill strong {
+      color: var(--text);
+    }
+
+    /* ── Form ─────────────────────────────────────────────────── */
+    #item-form {
+      background: var(--surface);
+      border-radius: var(--radius);
+      padding: var(--gap);
+      margin-bottom: var(--gap);
+    }
+
+    #item-form h2 {
+      font-size: 1rem;
+      color: var(--accent);
+      margin-bottom: 0.75rem;
+    }
+
+    .field {
+      display: flex;
+      flex-direction: column;
+      gap: 0.25rem;
+      margin-bottom: 0.75rem;
+    }
+
+    .field-row {
+      display: flex;
+      gap: 0.5rem;
+      flex-wrap: wrap;
+      margin-bottom: 0.75rem;
+    }
+
+    .field-row .field {
+      flex: 1 1 120px;
+      margin-bottom: 0;
+    }
+
+    label {
+      font-size: 0.875rem;
+      color: var(--text-muted);
+    }
+
+    input[type="text"],
+    input[type="number"],
+    input[type="date"],
+    select {
+      background: var(--bg);
+      color: var(--text);
+      border: 1px solid #444;
+      border-radius: var(--radius);
+      padding: 0.45rem 0.6rem;
+      font-size: 1rem;
+      font-family: inherit;
+      width: 100%;
+    }
+
+    input::placeholder {
+      color: #666;
+    }
+
+    /* ── Buttons ──────────────────────────────────────────────── */
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.35rem;
+      border: none;
+      border-radius: var(--radius);
+      padding: 0.5rem 1rem;
+      font-size: 0.9rem;
+      font-family: inherit;
+      cursor: pointer;
+      transition: opacity 0.15s;
+    }
+
+    .btn:hover { opacity: 0.85; }
+
+    .btn--primary {
+      background: var(--accent);
+      color: #0d0d0d;
+      font-weight: 600;
+    }
+
+    .btn--ghost {
+      background: transparent;
+      color: var(--text-muted);
+      border: 1px solid #444;
+      padding: 0.3rem 0.6rem;
+      font-size: 0.8rem;
+    }
+
+    .btn--danger-ghost {
+      background: transparent;
+      color: var(--danger);
+      border: 1px solid var(--danger-bg);
+      padding: 0.3rem 0.6rem;
+      font-size: 0.8rem;
+    }
+
+    .form-actions {
+      display: flex;
+      gap: 0.5rem;
+      flex-wrap: wrap;
+      align-items: center;
+    }
+
+    #form-error {
+      color: var(--danger);
+      font-size: 0.85rem;
+      display: block;
+      margin-top: 0.4rem;
+      min-height: 1.2em;
+    }
+
+    /* ── Controls (search / filter) ───────────────────────────── */
+    #controls {
+      display: flex;
+      gap: 0.5rem;
+      flex-wrap: wrap;
+      margin-bottom: var(--gap);
+    }
+
+    #controls label {
+      /* visually hidden but accessible */
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      overflow: hidden;
+      clip: rect(0 0 0 0);
+      white-space: nowrap;
+    }
+
+    #search {
+      flex: 1 1 auto;
+      min-width: 0;
+    }
+
+    #category-filter {
+      flex: 0 0 auto;
+      min-width: 110px;
+    }
+
+    /* ── List ─────────────────────────────────────────────────── */
+    #item-list {
+      list-style: none;
+      display: flex;
+      flex-direction: column;
+      gap: 0.5rem;
+    }
+
+    .item-card {
+      background: var(--surface);
+      border-radius: var(--radius);
+      border: 1px solid #2a2a2a;
+      padding: 0.75rem var(--gap);
+      display: flex;
+      flex-direction: column;
+      gap: 0.4rem;
+    }
+
+    .item-card__header {
+      display: flex;
+      align-items: flex-start;
+      gap: 0.5rem;
+      flex-wrap: wrap;
+    }
+
+    .item-card__title {
+      font-weight: 600;
+      flex: 1 1 auto;
+    }
+
+    .item-card__note {
+      font-size: 0.875rem;
+      color: var(--text-muted);
+    }
+
+    .item-card__actions {
+      display: flex;
+      gap: 0.4rem;
+      margin-top: 0.25rem;
+    }
+
+    /* ── Badges ───────────────────────────────────────────────── */
+    .badge {
+      display: inline-block;
+      border-radius: 999px;
+      padding: 0.15rem 0.6rem;
+      font-size: 0.75rem;
+      font-weight: 600;
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+
+    .badge--ok     { background: var(--ok-bg);     color: var(--ok); }
+    .badge--warn   { background: var(--warn-bg);   color: var(--warn); }
+    .badge--danger { background: var(--danger-bg); color: var(--danger); }
+
+    /* ── Empty state ──────────────────────────────────────────── */
+    #empty-state {
+      text-align: center;
+      color: var(--text-muted);
+      padding: 2rem var(--gap);
+      border: 1px dashed #333;
+      border-radius: var(--radius);
+    }
+
+    /* ── Edit-mode indicator ──────────────────────────────────── */
+    #item-form.editing {
+      border: 1px solid var(--accent);
+    }
+    #item-form.editing h2::after {
+      content: ' (editing)';
+      font-size: 0.8rem;
+      color: var(--text-muted);
+    }
+  </style>
+</head>
+<body>
+
+  <header>
+    <h1>👻 Pantry Phantom</h1>
+    <div id="stats" aria-live="polite" aria-label="Pantry statistics"></div>
+  </header>
+
+  <main>
+    <form id="item-form" novalidate>
+      <h2>Add item</h2>
+
+      <div class="field">
+        <label for="field-name">Name <span aria-hidden="true">*</span></label>
+        <input id="field-name" type="text" name="name" placeholder="e.g. Oat milk" autocomplete="off" />
+      </div>
+
+      <div class="field-row">
+        <div class="field">
+          <label for="field-qty">Qty <span aria-hidden="true">*</span></label>
+          <input id="field-qty" type="number" name="qty" min="1" placeholder="e.g. 2" />
+        </div>
+        <div class="field">
+          <label for="field-unit">Unit <span aria-hidden="true">*</span></label>
+          <input id="field-unit" type="text" name="unit" placeholder="e.g. carton" autocomplete="off" />
+        </div>
+      </div>
+
+      <div class="field-row">
+        <div class="field">
+          <label for="field-category">Category</label>
+          <input id="field-category" type="text" name="category" placeholder="e.g. Dairy" autocomplete="off" />
+        </div>
+        <div class="field">
+          <label for="field-expiry">Expiry date</label>
+          <input id="field-expiry" type="date" name="expiry" />
+        </div>
+      </div>
+
+      <!-- Hidden: holds id of the item currently being edited -->
+      <input type="hidden" id="edit-id" name="edit-id" />
+
+      <div class="form-actions">
+        <button type="submit" class="btn btn--primary">Save</button>
+        <button type="button" id="cancel-edit" class="btn btn--ghost" hidden>Cancel</button>
+      </div>
+      <span id="form-error" role="alert"></span>
+    </form>
+
+    <div id="controls">
+      <label for="search">Search items</label>
+      <input
+        id="search"
+        type="search"
+        placeholder="Search…"
+        autocomplete="off"
+      />
+      <label for="category-filter">Filter by category</label>
+      <select id="category-filter">
+        <option value="">All</option>
+      </select>
+    </div>
+
+    <ul id="item-list" role="list"></ul>
+    <p id="empty-state" hidden>No items yet — add one above to get started.</p>
+  </main>
+
+  <script>
+    /* ── Storage ──────────────────────────────────────────────── */
+    const STORAGE_KEY = 'pantry-phantom:v1';
+
+    const state = { items: [] };
+
+    function load() {
+      try {
+        state.items = JSON.parse(localStorage.getItem(STORAGE_KEY)) || [];
+      } catch {
+        state.items = [];
+      }
+    }
+
+    function save() {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(state.items));
+    }
+
+    /* ── ID generator ─────────────────────────────────────────── */
+    function newId() {
+      return Date.now().toString(36) + Math.random().toString(36).slice(2);
+    }
+
+    /* ── Badge helpers ────────────────────────────────────────── */
+    function badge(variant, text) {
+      if (!variant) return '';
+      return `<span class="badge badge--${variant}">${escHtml(text)}</span>`;
+    }
+
+    function itemBadge(item, today, threshold) {
+      if (!item.expiry) return '';
+      if (item.expiry < today)       return badge('danger', 'Expired');
+      if (item.expiry <= threshold)  return badge('warn',   'Expires soon');
+      return badge('ok', 'OK');
+    }
+
+    /* ── Date helpers ─────────────────────────────────────────── */
+    function getToday() {
+      return new Date().toISOString().slice(0, 10);
+    }
+
+    function getThreshold() {
+      const d = new Date();
+      d.setDate(d.getDate() + 3);
+      return d.toISOString().slice(0, 10);
+    }
+
+    /* ── Render helpers ───────────────────────────────────────── */
+    function escHtml(str) {
+      return String(str)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;');
+    }
+
+    function itemToHTML(item, today, threshold) {
+      const qty = escHtml(item.qty);
+      const unit = escHtml(item.unit);
+      const category = item.category ? escHtml(item.category) : '';
+      const expiry = item.expiry ? escHtml(item.expiry) : '';
+
+      const noteparts = [];
+      noteparts.push(`${qty} ${unit}`);
+      if (category) noteparts.push(category);
+      if (expiry)   noteparts.push(`Expires: ${expiry}`);
+
+      return `
+        <li class="item-card" data-id="${escHtml(item.id)}">
+          <div class="item-card__header">
+            <span class="item-card__title">${escHtml(item.name)}</span>
+            ${itemBadge(item, today, threshold)}
+          </div>
+          <p class="item-card__note">${noteparts.join(' · ')}</p>
+          <div class="item-card__actions">
+            <button class="btn btn--ghost" onclick="startEdit('${escHtml(item.id)}')">Edit</button>
+            <button class="btn btn--danger-ghost" onclick="deleteItem('${escHtml(item.id)}')">Delete</button>
+          </div>
+        </li>`;
+    }
+
+    /* ── Stats ────────────────────────────────────────────────── */
+    function renderStats() {
+      const today     = getToday();
+      const threshold = getThreshold();
+
+      const total      = state.items.length;
+      const expiring   = state.items.filter(i => i.expiry && i.expiry > today && i.expiry <= threshold).length;
+      const expired    = state.items.filter(i => i.expiry && i.expiry < today).length;
+
+      document.getElementById('stats').innerHTML =
+        `<span class="stat-pill">Total <strong>${total}</strong></span>` +
+        `<span class="stat-pill">Expires soon <strong>${expiring}</strong></span>` +
+        `<span class="stat-pill">Expired <strong>${expired}</strong></span>`;
+    }
+
+    /* ── List ─────────────────────────────────────────────────── */
+    function renderList() {
+      const today     = getToday();
+      const threshold = getThreshold();
+
+      const q        = document.getElementById('search').value.toLowerCase();
+      const catEl    = document.getElementById('category-filter');
+      const selCat   = catEl.value;
+
+      // Rebuild category select, preserving current selection
+      const categories = [...new Set(
+        state.items.map(i => i.category).filter(Boolean)
+      )].sort();
+
+      catEl.innerHTML = '<option value="">All</option>' +
+        categories.map(c => `<option value="${escHtml(c)}"${c === selCat ? ' selected' : ''}>${escHtml(c)}</option>`).join('');
+
+      const visible = state.items
+        .filter(item => {
+          const matchesSearch = item.name.toLowerCase().includes(q);
+          const matchesCat    = !selCat || item.category === selCat;
+          return matchesSearch && matchesCat;
+        })
+        .sort((a, b) => {
+          // No expiry → sort last
+          if (!a.expiry && !b.expiry) return 0;
+          if (!a.expiry) return 1;
+          if (!b.expiry) return -1;
+          return a.expiry < b.expiry ? -1 : a.expiry > b.expiry ? 1 : 0;
+        });
+
+      const list  = document.getElementById('item-list');
+      const empty = document.getElementById('empty-state');
+
+      if (visible.length === 0) {
+        list.innerHTML = '';
+        empty.hidden = false;
+        return;
+      }
+      empty.hidden = true;
+      list.innerHTML = visible.map(item => itemToHTML(item, today, threshold)).join('');
+    }
+
+    /* ── Render ───────────────────────────────────────────────── */
+    function render() {
+      renderStats();
+      renderList();
+    }
+
+    /* ── Form ─────────────────────────────────────────────────── */
+    const form      = document.getElementById('item-form');
+    const editIdEl  = document.getElementById('edit-id');
+    const cancelBtn = document.getElementById('cancel-edit');
+    const errorEl   = document.getElementById('form-error');
+
+    form.addEventListener('submit', function (e) {
+      e.preventDefault();
+      errorEl.textContent = '';
+
+      const name     = form.elements['name'].value.trim();
+      const qtyRaw   = form.elements['qty'].value.trim();
+      const unit     = form.elements['unit'].value.trim();
+      const category = form.elements['category'].value.trim();
+      const expiry   = form.elements['expiry'].value.trim();
+
+      // Validation
+      if (!name) {
+        errorEl.textContent = 'Name is required.';
+        form.elements['name'].focus();
+        return;
+      }
+
+      const qty = Number(qtyRaw);
+      if (!qtyRaw || isNaN(qty) || qty < 1) {
+        errorEl.textContent = 'Qty must be a number of at least 1.';
+        form.elements['qty'].focus();
+        return;
+      }
+
+      if (!unit) {
+        errorEl.textContent = 'Unit is required.';
+        form.elements['unit'].focus();
+        return;
+      }
+
+      if (expiry && !/^\d{4}-\d{2}-\d{2}$/.test(expiry)) {
+        errorEl.textContent = 'Expiry must be a valid date (YYYY-MM-DD).';
+        form.elements['expiry'].focus();
+        return;
+      }
+
+      const editId = editIdEl.value;
+
+      if (editId) {
+        const item = state.items.find(i => i.id === editId);
+        if (item) {
+          item.name     = name;
+          item.qty      = qty;
+          item.unit     = unit;
+          item.category = category;
+          item.expiry   = expiry;
+        }
+        exitEditMode();
+      } else {
+        state.items.push({ id: newId(), name, qty, unit, category, expiry });
+      }
+
+      form.reset();
+      save();
+      render();
+    });
+
+    cancelBtn.addEventListener('click', function () {
+      form.reset();
+      exitEditMode();
+      errorEl.textContent = '';
+    });
+
+    function startEdit(id) {
+      const item = state.items.find(i => i.id === id);
+      if (!item) return;
+
+      form.elements['name'].value     = item.name;
+      form.elements['qty'].value      = item.qty;
+      form.elements['unit'].value     = item.unit;
+      form.elements['category'].value = item.category || '';
+      form.elements['expiry'].value   = item.expiry   || '';
+      editIdEl.value                  = item.id;
+
+      form.classList.add('editing');
+      cancelBtn.hidden = false;
+      form.elements['name'].focus();
+      form.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    }
+
+    function exitEditMode() {
+      editIdEl.value = '';
+      form.classList.remove('editing');
+      cancelBtn.hidden = true;
+    }
+
+    /* ── Delete ───────────────────────────────────────────────── */
+    function deleteItem(id) {
+      if (!confirm('Delete this item?')) return;
+      state.items = state.items.filter(i => i.id !== id);
+      save();
+      render();
+    }
+
+    /* ── Search & filter ──────────────────────────────────────── */
+    document.getElementById('search').addEventListener('input', render);
+    document.getElementById('category-filter').addEventListener('change', render);
+
+    /* ── Init ─────────────────────────────────────────────────── */
+    document.addEventListener('DOMContentLoaded', function () {
+      load();
+      render();
+    });
+  </script>
+</body>
+</html>
